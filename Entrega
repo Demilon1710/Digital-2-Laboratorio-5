@@ -38,16 +38,16 @@ void IRAM_ATTR BTN2_ISR(void);
 //******************************************/
 // Variables globales
 //******************************************/
-int raw;
-int volt;
-float vbit;
+int raw; //Variable para el ADC crudo del potenciómetro 1
+int volt; //Variable para el ADC crudo del potenciómetro 2
+float vbit; //Variable para el resultado de la conversión del ADC a voltaje
 volatile bool btn1ON; //Variable booleana para marcar que se presionó el botón.
 volatile int32_t lastISRbtn1 = 0; //Última presionada del botón.
 volatile bool btn2ON; //Variable booleana para marcar que se presionó el botón.
 volatile int32_t lastISRbtn2 = 0; //Última presionada del botón.
-volatile int32_t contador;
+volatile int32_t contador; //Variable para el contador
 //Paso 3. Instanciar objeto LCD
-LiquidCrystal lcd(rs,en,d4,d5,d6,d7);
+LiquidCrystal lcd(rs,en,d4,d5,d6,d7); 
 //******************************************/
 // ISRs Rutinas de Interrupcion
 //******************************************/
@@ -55,9 +55,9 @@ void IRAM_ATTR BTN1_ISR(void){ //Función que permite el antirrebote.
   uint32_t tiempoActual = millis(); //Millis permite contar el tiempo desde el inicio del programa.
   if(tiempoActual - lastISRbtn1 > antiBounce){ //Ciclo if para sumar al contador si se cumplen las condiciones del interruptor 1
   btn1ON = true;
-  contador++;
+  contador++; //Suma del contador al presionar el botón
   lastISRbtn1 = tiempoActual;
-  if(contador == 256){
+  if(contador == 256){ //Ciclo del valor del contador
     contador = 0;
   }
   }
@@ -66,9 +66,9 @@ void IRAM_ATTR BTN2_ISR(void){ //Función que permite el antirrebote.
   uint32_t tiempoActual = millis(); //Millis permite contar el tiempo desde el inicio del programa.
   if(tiempoActual - lastISRbtn2 > antiBounce){ //Ciclo if para sumar al contador si se cumplen las condiciones del interruptor 1
   btn1ON = true;
-  contador--;
+  contador--; //Resta del contador al presionar el botón
   lastISRbtn2 = tiempoActual;
-  if(contador == -1){
+  if(contador == -1){ //Ciclo del valor del contador
     contador = 255;
   }
   }
@@ -80,20 +80,20 @@ void setup() {
 // put your setup code here, to run once:
 contador = 0;
 //Paso 4. Iniciar LCD
-lcd.begin(16,2);
+lcd.begin(16,2); //Columnas y filas a utilizar
 
-lcd.clear();
+lcd.clear(); //Limpiar cualquier dato guardado al inicializar el LCD
 
-lcd.setCursor(0,0);
+lcd.setCursor(0,0); //Imprimir a partir de la primera columna en la primera fila
 lcd.print("Pot1:");
 
-lcd.setCursor(5,0);
+lcd.setCursor(5,0); //Imprimir a partir de la quinta columna en la primera fila
 lcd.print("Pot2:");
 
-lcd.setCursor(11,0);
+lcd.setCursor(11,0); //Imprimir a partir de la undécima columna en la primera fila
 lcd.print("Cont:");
 
-initBTN1();
+initBTN1(); //Inicializar los botones
 initBTN2();
 
 }
@@ -101,16 +101,16 @@ initBTN2();
 // Loop Principal
 //******************************************/
 void loop() {
-  raw = analogRead(pot1);
+  raw = analogRead(pot1); //Lecturas analógicas de los potenciómetros
   volt = analogRead(pot2);
 
-  vbit = (volt*3.3)/4095;
+  vbit = (volt*3.3)/4095; //Conversión de bits a voltaje
 
   lcd.setCursor(0,1);
-  lcd.print("    ");
+  lcd.print("    "); //"Limpiar" valores que se sobrepasen al reducir el número
   delay(10);
   lcd.setCursor(0,1);
-  lcd.print(raw);
+  lcd.print(raw); //Imprimir la variable en el LCD
   delay(10);
 
   lcd.setCursor(5,1);
