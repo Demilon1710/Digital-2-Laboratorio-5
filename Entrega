@@ -1,0 +1,143 @@
+//******************************************/
+// Universidad del Valle de Guatemala
+// BE3029 - Electronica Digital 2
+// Javier Emilio de León Vargas
+// 12/09/2025
+// Laboratorio LCD
+// MCU: ESP32 dev kit 1.0
+//******************************************/
+//******************************************/
+// Librerias
+//******************************************/
+#include <Arduino.h>
+#include <stdint.h>
+//Paso 1. Incluir la librería LiquidCrystal
+#include <LiquidCrystal.h>
+//******************************************/
+// Definiciones
+//******************************************/
+//Paso 2. Definimos que pines vamos a utilizar
+#define rs 2
+#define en 4
+#define d4 5
+#define d5 18
+#define d6 19
+#define d7 21
+#define pot1 25
+#define pot2 26
+#define BTN1 27
+#define BTN2 14
+#define antiBounce 300
+//******************************************/
+// Prototipos de funciones
+//******************************************/
+void initBTN1(void); 
+void IRAM_ATTR BTN1_ISR(void); 
+void initBTN2(void); 
+void IRAM_ATTR BTN2_ISR(void); 
+//******************************************/
+// Variables globales
+//******************************************/
+int raw;
+int volt;
+float vbit;
+volatile bool btn1ON; //Variable booleana para marcar que se presionó el botón.
+volatile int32_t lastISRbtn1 = 0; //Última presionada del botón.
+volatile bool btn2ON; //Variable booleana para marcar que se presionó el botón.
+volatile int32_t lastISRbtn2 = 0; //Última presionada del botón.
+volatile int32_t contador;
+//Paso 3. Instanciar objeto LCD
+LiquidCrystal lcd(rs,en,d4,d5,d6,d7);
+//******************************************/
+// ISRs Rutinas de Interrupcion
+//******************************************/
+void IRAM_ATTR BTN1_ISR(void){ //Función que permite el antirrebote.
+  uint32_t tiempoActual = millis(); //Millis permite contar el tiempo desde el inicio del programa.
+  if(tiempoActual - lastISRbtn1 > antiBounce){ //Ciclo if para sumar al contador si se cumplen las condiciones del interruptor 1
+  btn1ON = true;
+  contador++;
+  lastISRbtn1 = tiempoActual;
+  if(contador == 256){
+    contador = 0;
+  }
+  }
+}
+void IRAM_ATTR BTN2_ISR(void){ //Función que permite el antirrebote.
+  uint32_t tiempoActual = millis(); //Millis permite contar el tiempo desde el inicio del programa.
+  if(tiempoActual - lastISRbtn2 > antiBounce){ //Ciclo if para sumar al contador si se cumplen las condiciones del interruptor 1
+  btn1ON = true;
+  contador--;
+  lastISRbtn2 = tiempoActual;
+  if(contador == -1){
+    contador = 255;
+  }
+  }
+}
+//******************************************/
+// Configuracion
+//******************************************/
+void setup() {
+// put your setup code here, to run once:
+contador = 0;
+//Paso 4. Iniciar LCD
+lcd.begin(16,2);
+
+lcd.clear();
+
+lcd.setCursor(0,0);
+lcd.print("Pot1:");
+
+lcd.setCursor(5,0);
+lcd.print("Pot2:");
+
+lcd.setCursor(11,0);
+lcd.print("Cont:");
+
+initBTN1();
+initBTN2();
+
+}
+//******************************************/
+// Loop Principal
+//******************************************/
+void loop() {
+  raw = analogRead(pot1);
+  volt = analogRead(pot2);
+
+  vbit = (volt*3.3)/4095;
+
+  lcd.setCursor(0,1);
+  lcd.print("    ");
+  delay(10);
+  lcd.setCursor(0,1);
+  lcd.print(raw);
+  delay(10);
+
+  lcd.setCursor(5,1);
+  lcd.print("    ");
+  delay(10);
+  lcd.setCursor(5,1);
+  lcd.print(vbit);
+  delay(10);
+
+  lcd.setCursor(11,1);
+  lcd.print("    ");
+  delay(10);
+  lcd.setCursor(11,1);
+  lcd.print(contador);
+  delay(10);
+
+
+}
+//******************************************/
+// Otras funciones
+//******************************************/
+void initBTN1(void){
+  //Funciones para denominar a los botones con su tipo de entrada y su interruptor.
+  pinMode(BTN1, INPUT_PULLDOWN);
+  attachInterrupt(BTN1, &BTN1_ISR, RISING); //Se indica el pin del botón, su función de interrupción y el tipo de señal donde se interrumpe.
+}
+void initBTN2(void){
+  pinMode(BTN2, INPUT_PULLDOWN);
+  attachInterrupt(BTN2, &BTN2_ISR, RISING);
+}
